@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from http import HTTPStatus
 
 from homeassistant.core import HomeAssistant
@@ -114,3 +115,35 @@ async def test_forbidden_is_not_an_authentication_error(
     assert len(str(err.value)) < 250
     logins = [call for call in aioclient_mock.mock_calls if str(call[1]) == URL_LOGIN]
     assert len(logins) == 1
+
+
+async def test_concurrent_expired_requests_log_in_once(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Two requests that find the session expired share one new login."""
+    tokens = iter(["old-token", "new-token"])
+
+    async def login(method, url, data):
+        return AiohttpClientMockResponse(
+            method, url, json={"token": next(tokens), "privacyAccepted": True}
+        )
+
+    async def plants(method, url, data):
+        # The mock passes no headers: answer by the token the client holds now.
+        if api._token == "old-token":
+            return AiohttpClientMockResponse(
+                method, url, status=HTTPStatus.UNAUTHORIZED
+            )
+        return AiohttpClientMockResponse(method, url, json=plants_payload())
+
+    aioclient_mock.post(URL_LOGIN, side_effect=login)
+    aioclient_mock.get(URL_PLANTS, side_effect=plants)
+    api = KblueApi(async_get_clientsession(hass), USERNAME, PASSWORD)
+    await api.async_login()
+
+    results = await asyncio.gather(api.async_get_plants(), api.async_get_plants())
+
+    assert all(result[0]["id"] == "plant-1" for result in results)
+    logins = [call for call in aioclient_mock.mock_calls if str(call[1]) == URL_LOGIN]
+    assert len(logins) == 2
+    assert api._token == "new-token"

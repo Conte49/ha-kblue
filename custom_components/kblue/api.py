@@ -77,19 +77,30 @@ class KblueApi:
     async def async_login(self) -> None:
         """Log in and keep the session token in memory."""
         async with self._login_lock:
-            data = await self._raw_request(
-                "POST",
-                "auth/v2",
-                {"username": self._username, "password": self._password},
-                authenticated=False,
+            await self._async_login_locked()
+
+    async def _async_ensure_token(self, stale_token: str | None) -> None:
+        """Log in, unless another request already replaced the stale token."""
+        async with self._login_lock:
+            if self._token is not None and self._token != stale_token:
+                return
+            await self._async_login_locked()
+
+    async def _async_login_locked(self) -> None:
+        """Log in; the caller holds the login lock."""
+        data = await self._raw_request(
+            "POST",
+            "auth/v2",
+            {"username": self._username, "password": self._password},
+            authenticated=False,
+        )
+        if not isinstance(data, dict) or not data.get("token"):
+            raise KblueApiError(HTTPStatus.OK, "login response without token")
+        if data.get("privacyAccepted") is False:
+            raise KbluePrivacyNotAcceptedError(
+                "privacy policy not accepted in the official app"
             )
-            if not isinstance(data, dict) or not data.get("token"):
-                raise KblueApiError(HTTPStatus.OK, "login response without token")
-            if data.get("privacyAccepted") is False:
-                raise KbluePrivacyNotAcceptedError(
-                    "privacy policy not accepted in the official app"
-                )
-            self._token = data["token"]
+        self._token = data["token"]
 
     async def async_get_plants(self) -> list[dict[str, Any]]:
         """Return the plants of the account, with their devices and scenes."""
@@ -188,14 +199,19 @@ class KblueApi:
         await self._request("POST", f"v2/scenes/execute/{scene_id}")
 
     async def _request(self, method: str, path: str, payload: Any | None = None) -> Any:
-        """Make an authenticated request, logging in again once if needed."""
+        """Make an authenticated request, logging in again once if needed.
+
+        A 401 means the cloud refused the request before acting on it, so
+        repeating it once with a new token cannot run a command twice.
+        """
         if self._token is None:
-            await self.async_login()
+            await self._async_ensure_token(None)
+        token = self._token
         try:
             return await self._raw_request(method, path, payload)
         except KblueAuthenticationError:
             LOGGER.debug("Session expired, logging in again")
-            await self.async_login()
+            await self._async_ensure_token(token)
             return await self._raw_request(method, path, payload)
 
     async def _raw_request(

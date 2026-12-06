@@ -5,18 +5,14 @@ from __future__ import annotations
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.number import (
     ATTR_VALUE,
-    SERVICE_SET_VALUE,
-)
-from homeassistant.components.number import (
     DOMAIN as NUMBER_DOMAIN,
+    SERVICE_SET_VALUE,
 )
 from homeassistant.components.select import (
     ATTR_OPTION,
     ATTR_OPTIONS,
-    SERVICE_SELECT_OPTION,
-)
-from homeassistant.components.select import (
     DOMAIN as SELECT_DOMAIN,
+    SERVICE_SELECT_OPTION,
 )
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
