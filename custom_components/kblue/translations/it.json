@@ -61,7 +61,7 @@
         "name": "Temperatura Comfort riscaldamento"
       },
       "heating_comfort_plus": {
-        "name": "Temperatura Comfort+ riscaldamento"
+        "name": "Temperatura Comfort plus riscaldamento"
       },
       "heating_economy": {
         "name": "Temperatura Economy riscaldamento"
@@ -73,13 +73,13 @@
         "name": "Temperatura Antigelo riscaldamento"
       },
       "heating_economy_plus": {
-        "name": "Temperatura Economy+ riscaldamento"
+        "name": "Temperatura Economy plus riscaldamento"
       },
       "cooling_comfort": {
         "name": "Temperatura Comfort raffrescamento"
       },
       "cooling_comfort_plus": {
-        "name": "Temperatura Comfort+ raffrescamento"
+        "name": "Temperatura Comfort plus raffrescamento"
       },
       "cooling_economy": {
         "name": "Temperatura Economy raffrescamento"

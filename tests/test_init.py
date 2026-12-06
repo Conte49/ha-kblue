@@ -6,6 +6,7 @@ from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
@@ -31,10 +32,21 @@ async def test_setup_and_unload(
     hass: HomeAssistant,
     mock_cloud: AiohttpClientMocker,
     config_entry: MockConfigEntry,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """The entry loads, creates its entities and devices, and unloads."""
     await setup_integration(hass, config_entry)
     assert config_entry.state is ConfigEntryState.LOADED
+    assert "deprecated" not in caplog.text
+
+    # Every entity id is derived from a distinct name: no "_2" suffixes.
+    entity_ids = [
+        entry.entity_id
+        for entry in er.async_entries_for_config_entry(
+            er.async_get(hass), config_entry.entry_id
+        )
+    ]
+    assert not [eid for eid in entity_ids if eid.endswith("_2")]
 
     entities = {
         (entry.domain, entry.unique_id)

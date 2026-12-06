@@ -61,7 +61,7 @@
         "name": "Heating Comfort temperature"
       },
       "heating_comfort_plus": {
-        "name": "Heating Comfort+ temperature"
+        "name": "Heating Comfort plus temperature"
       },
       "heating_economy": {
         "name": "Heating Economy temperature"
@@ -73,13 +73,13 @@
         "name": "Heating Antifreeze temperature"
       },
       "heating_economy_plus": {
-        "name": "Heating Economy+ temperature"
+        "name": "Heating Economy plus temperature"
       },
       "cooling_comfort": {
         "name": "Cooling Comfort temperature"
       },
       "cooling_comfort_plus": {
-        "name": "Cooling Comfort+ temperature"
+        "name": "Cooling Comfort plus temperature"
       },
       "cooling_economy": {
         "name": "Cooling Economy temperature"

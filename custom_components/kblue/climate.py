@@ -55,6 +55,10 @@ MODE_TO_PRESET = {
 }
 PRESET_TO_MODE = {preset: mode for mode, preset in MODE_TO_PRESET.items()}
 
+# Home Assistant 2026.11 renamed the temperature properties of climate
+# entities to native_*; older versions still read the original names.
+NATIVE_TEMPERATURE_API = hasattr(ClimateEntity, "native_temperature_unit")
+
 # Setpoint limits, in the unit the thermostat uses.
 LIMITS = {
     UnitOfTemperature.CELSIUS: (5.0, 35.0),
@@ -128,7 +132,7 @@ class KblueClimate(KblueDeviceEntity, ClimateEntity):
         return HVACMode.COOL if self._is_cooling_program else HVACMode.HEAT
 
     @property
-    def temperature_unit(self) -> str:
+    def native_temperature_unit(self) -> str:
         """Return the unit the thermostat is set to."""
         return thermostat_unit(self.values)
 
@@ -143,14 +147,20 @@ class KblueClimate(KblueDeviceEntity, ClimateEntity):
         return LIMITS[thermostat_unit(self.values)][1]
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the measured temperature."""
         return parse_float(self.values.get(PARAM_TEMPERATURE))
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the setpoint in use."""
         return parse_float(self.values.get(PARAM_SETPOINT))
+
+    if not NATIVE_TEMPERATURE_API:
+        # Before Home Assistant 2026.11 only these names are read.
+        temperature_unit = native_temperature_unit
+        current_temperature = native_current_temperature
+        target_temperature = native_target_temperature
 
     @property
     def hvac_modes(self) -> list[HVACMode]:
