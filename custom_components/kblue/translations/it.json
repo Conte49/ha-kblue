@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Account Kblue",
+        "description": "Accedi con l'email e la password che usi nell'app Kblue MyHub.",
+        "data": {
+          "username": "Email",
+          "password": "Password"
+        },
+        "data_description": {
+          "username": "L'email del tuo account Kblue MyHub.",
+          "password": "La password del tuo account Kblue MyHub."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Accedi di nuovo",
+        "description": "La password di {username} non funziona più. Inserisci quella attuale.",
+        "data": {
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "La password del tuo account Kblue MyHub."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Email o password errate.",
+      "cannot_connect": "Impossibile raggiungere il cloud Kblue. Riprova più tardi.",
+      "privacy_not_accepted": "Apri l'app Kblue MyHub e accetta prima l'informativa sulla privacy.",
+      "no_plants": "Questo account non ha impianti.",
+      "unknown": "Errore imprevisto."
+    },
+    "abort": {
+      "already_configured": "Questo account è già configurato.",
+      "reauth_successful": "Accesso effettuato di nuovo."
+    }
+  },
+  "entity": {
+    "climate": {
+      "thermostat": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "auto": "Automatico",
+              "manual": "Manuale",
+              "temporary_manual": "Manuale temporaneo",
+              "antifreeze": "Antigelo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Il cloud Kblue ha rifiutato le credenziali."
+    },
+    "cannot_connect": {
+      "message": "Impossibile raggiungere il cloud Kblue: {error}"
+    },
+    "command_failed": {
+      "message": "Il cloud Kblue non ha accettato il comando: {error}"
+    },
+    "state_unknown": {
+      "message": "Le impostazioni attuali del termostato non sono ancora note. Riprova tra un minuto."
+    },
+    "thermostat_not_on": {
+      "message": "Accendi il termostato prima di cambiare la temperatura."
+    },
+    "invalid_preset": {
+      "message": "La modalità {preset} non è disponibile per questo termostato."
+    },
+    "hvac_mode_not_in_program": {
+      "message": "Il programma attivo non consente la modalità {hvac_mode}. Cambia programma nell'app Kblue MyHub."
+    }
+  }
+}
