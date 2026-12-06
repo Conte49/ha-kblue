@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import time
 from typing import Any
 
 from homeassistant.components.climate import (
@@ -12,16 +13,14 @@ from homeassistant.components.climate import (
 )
 from homeassistant.const import ATTR_TEMPERATURE, PRECISION_TENTHS, UnitOfTemperature
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .api import KblueError
 from .const import (
     CLIMATE_DEVICE_TYPES,
+    DAYS,
     DOMAIN,
-    PARAM_FANCOIL,
     PARAM_MODE,
-    PARAM_PROGRAM,
     PARAM_SCALE,
     PARAM_SETPOINT,
     PARAM_STATUS,
@@ -39,6 +38,13 @@ from .const import (
 )
 from .coordinator import KblueConfigEntry, KblueCoordinator, KblueDevice
 from .entity import KblueDeviceEntity
+from .thermostat import (
+    active_program,
+    async_send_schedule,
+    async_send_settings,
+    parse_float,
+    parse_int,
+)
 
 PARALLEL_UPDATES = 1
 
@@ -56,24 +62,13 @@ LIMITS = {
 }
 
 
-def parse_int(value: str | None) -> int | None:
-    """Parse an integer the cloud may send as "1" or "1.0"."""
-    if value is None:
-        return None
-    try:
-        return int(float(value))
-    except ValueError:
-        return None
-
-
-def parse_float(value: str | None) -> float | None:
-    """Parse a decimal number."""
-    if value is None:
-        return None
-    try:
-        return float(value)
-    except ValueError:
-        return None
+def thermostat_unit(values: dict[str, str]) -> UnitOfTemperature:
+    """Return the unit a thermostat is set to."""
+    return (
+        UnitOfTemperature.FAHRENHEIT
+        if values.get(PARAM_SCALE, "0") != "0"
+        else UnitOfTemperature.CELSIUS
+    )
 
 
 async def async_setup_entry(
@@ -95,7 +90,7 @@ class KblueClimate(KblueDeviceEntity, ClimateEntity):
 
     status: 0 off, 1 on, 2 antifreeze (heating only).
     mode: 0 manual, 1 automatic (weekly program), 2 temporary manual.
-    The active program (prog0..prog5) says whether it heats or cools.
+    The active program says whether it heats or cools.
     """
 
     _attr_name = None
@@ -125,10 +120,8 @@ class KblueClimate(KblueDeviceEntity, ClimateEntity):
     @property
     def _is_cooling_program(self) -> bool:
         """Return True when the active program is a cooling one."""
-        program = parse_int(self.values.get(PARAM_PROGRAM))
-        definition = self.values.get(f"prog{program}") if program is not None else None
-        fields = definition.split(";") if definition else []
-        return len(fields) > 2 and fields[2] != "0"
+        program = active_program(self.values)
+        return program is not None and program.cooling
 
     @property
     def _active_hvac_mode(self) -> HVACMode:
@@ -137,21 +130,17 @@ class KblueClimate(KblueDeviceEntity, ClimateEntity):
     @property
     def temperature_unit(self) -> str:
         """Return the unit the thermostat is set to."""
-        return (
-            UnitOfTemperature.FAHRENHEIT
-            if self.values.get(PARAM_SCALE, "0") != "0"
-            else UnitOfTemperature.CELSIUS
-        )
+        return thermostat_unit(self.values)
 
     @property
     def min_temp(self) -> float:
         """Return the lowest setpoint."""
-        return LIMITS[self.temperature_unit][0]
+        return LIMITS[thermostat_unit(self.values)][0]
 
     @property
     def max_temp(self) -> float:
         """Return the highest setpoint."""
-        return LIMITS[self.temperature_unit][1]
+        return LIMITS[thermostat_unit(self.values)][1]
 
     @property
     def current_temperature(self) -> float | None:
@@ -242,6 +231,19 @@ class KblueClimate(KblueDeviceEntity, ClimateEntity):
             status = THERMOSTAT_STATUS_ON
         await self._async_send(status=status, mode=PRESET_TO_MODE[preset_mode])
 
+    async def async_set_schedule(
+        self, days: list[str], slots: list[dict[str, Any]]
+    ) -> None:
+        """Replace the given days of the active program with the same slots."""
+        pairs: list[tuple[str, time]] = [
+            (slot["level"], slot["until"]) for slot in slots
+        ]
+        await async_send_schedule(
+            self.coordinator,
+            self.device,
+            {DAYS.index(day): pairs for day in days},
+        )
+
     def _status_for(self, hvac_mode: HVACMode) -> int:
         """Return the status that matches an HVAC mode."""
         if hvac_mode == HVACMode.OFF:
@@ -261,48 +263,7 @@ class KblueClimate(KblueDeviceEntity, ClimateEntity):
         mode: int | None = None,
         setpoint: float | None = None,
     ) -> None:
-        """Send the whole settings group, changing only the given fields."""
-        current_status = self._status
-        current_mode = self._mode
-        program = parse_int(self.values.get(PARAM_PROGRAM))
-        current_setpoint = self.target_temperature
-        fancoil = self.values.get(PARAM_FANCOIL)
-        if (
-            current_status is None
-            or current_mode is None
-            or program is None
-            or current_setpoint is None
-            or fancoil is None
-        ):
-            # Never send a partial group: the thermostat would take the gaps
-            # as new values.
-            raise HomeAssistantError(
-                translation_domain=DOMAIN, translation_key="state_unknown"
-            )
-        new_status = current_status if status is None else status
-        new_mode = current_mode if mode is None else mode
-        new_setpoint = current_setpoint if setpoint is None else round(setpoint, 1)
-        try:
-            await self.coordinator.api.async_send_thermostat_settings(
-                self.device.plant_id,
-                self.device.serial,
-                status=new_status,
-                mode=new_mode,
-                program=program,
-                setpoint=new_setpoint,
-                fancoil=fancoil,
-            )
-        except KblueError as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="command_failed",
-                translation_placeholders={"error": str(err)},
-            ) from err
-        self.coordinator.async_set_local_values(
-            self.device.serial,
-            {
-                PARAM_STATUS: str(new_status),
-                PARAM_MODE: str(new_mode),
-                PARAM_SETPOINT: str(new_setpoint),
-            },
+        """Send the settings group with the given changes."""
+        await async_send_settings(
+            self.coordinator, self.device, status=status, mode=mode, setpoint=setpoint
         )

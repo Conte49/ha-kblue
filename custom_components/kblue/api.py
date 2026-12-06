@@ -160,9 +160,10 @@ class KblueApi:
         The five fields always travel together: send the current value of the
         ones that do not change.
         """
-        await self._request(
-            "POST",
-            f"thermostats/{plant_id}/{serial}/sendCommand/{THERMOSTAT_TOPIC_SETTINGS}",
+        await self.async_send_thermostat_command(
+            plant_id,
+            serial,
+            THERMOSTAT_TOPIC_SETTINGS,
             {
                 "status": status,
                 "mode": mode,
@@ -170,6 +171,16 @@ class KblueApi:
                 "currentsetpoint": format_setpoint(setpoint),
                 "fancoil": fancoil,
             },
+        )
+
+    async def async_send_thermostat_command(
+        self, plant_id: str, serial: str, topic: str, payload: Mapping[str, Any]
+    ) -> None:
+        """Send a command topic to a thermostat."""
+        await self._request(
+            "POST",
+            f"thermostats/{plant_id}/{serial}/sendCommand/{topic}",
+            dict(payload),
         )
 
     async def async_execute_scene(self, scene_id: str) -> None:

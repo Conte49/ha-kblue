@@ -56,6 +56,64 @@ PARAM_FANCOIL: Final = "fancoil"
 PROGRAM_PARAMS: Final = tuple(f"prog{index}" for index in range(6))
 
 THERMOSTAT_TOPIC_SETTINGS: Final = "02"
+THERMOSTAT_TOPIC_SCHEDULE: Final = "03"
+THERMOSTAT_TOPIC_HEATING: Final = "10"
+THERMOSTAT_TOPIC_COOLING: Final = "11"
+
+# Weekly schedule of the active program: one parameter per day, Sunday first.
+DAY_PARAMS: Final = tuple(f"progDay{index}" for index in range(7))
+DAYS: Final = (
+    "sunday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+)
+SCHEDULE_SLOTS: Final = 8
+SCHEDULE_MIN_SLOT_MINUTES: Final = 15
+
+# Levels of a schedule, by index, for heating and cooling programs.
+LEVEL_ANTIFREEZE: Final = "antifreeze"
+LEVEL_COMFORT: Final = "comfort"
+LEVEL_COMFORT_PLUS: Final = "comfort_plus"
+LEVEL_NIGHT: Final = "night"
+LEVEL_ECONOMY: Final = "economy"
+LEVEL_ECONOMY_PLUS: Final = "economy_plus"
+HEATING_LEVELS: Final[dict[int, str]] = {
+    0: LEVEL_ANTIFREEZE,
+    1: LEVEL_COMFORT,
+    2: LEVEL_NIGHT,
+    3: LEVEL_ECONOMY,
+    4: LEVEL_COMFORT_PLUS,
+    5: LEVEL_ECONOMY_PLUS,
+}
+COOLING_LEVELS: Final[dict[int, str]] = {
+    0: LEVEL_COMFORT,
+    1: LEVEL_NIGHT,
+    2: LEVEL_ECONOMY,
+    3: LEVEL_COMFORT_PLUS,
+}
+
+# Temperature of each level. Each group is sent whole: topic 10 for heating,
+# topic 11 for cooling, in the order the official app uses.
+HEATING_LEVEL_PARAMS: Final[dict[str, str]] = {
+    LEVEL_COMFORT: "heatingtempcomfort",
+    LEVEL_COMFORT_PLUS: "heatingtempcomfortplus",
+    LEVEL_ECONOMY: "heatingtempeconomy",
+    LEVEL_NIGHT: "heatingtempnight",
+    LEVEL_ANTIFREEZE: "tempantifreeze",
+    LEVEL_ECONOMY_PLUS: "tempeconomyplus",
+}
+COOLING_LEVEL_PARAMS: Final[dict[str, str]] = {
+    LEVEL_COMFORT: "coolingtempcomfort",
+    LEVEL_COMFORT_PLUS: "coolingtempcomfortplus",
+    LEVEL_ECONOMY: "coolingtempeconomy",
+    LEVEL_NIGHT: "coolingtempnight",
+}
+HEATING_GROUP_INTS: Final = ("heatinggeoinhome", "heatinggeoouthome", "heatingtype")
+COOLING_GROUP_INTS: Final = ("coolinggeoinhome", "coolinggeoouthome", "coolingtype")
 
 THERMOSTAT_STATUS_OFF: Final = 0
 THERMOSTAT_STATUS_ON: Final = 1
@@ -80,6 +138,11 @@ POLLED_PARAMETERS: Final[dict[str, tuple[str, ...]]] = {
         PARAM_SCALE,
         PARAM_FANCOIL,
         *PROGRAM_PARAMS,
+        *DAY_PARAMS,
+        *HEATING_LEVEL_PARAMS.values(),
+        *COOLING_LEVEL_PARAMS.values(),
+        *HEATING_GROUP_INTS,
+        *COOLING_GROUP_INTS,
     ),
     DEVICE_TYPE_SHUTTER: (
         PARAM_COVER_CURRENT,

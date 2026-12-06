@@ -45,10 +45,31 @@ async def test_setup_and_unload(
     assert entities == {
         ("climate", PROBE),
         ("sensor", f"{PROBE}_temperature"),
+        ("sensor", f"{PROBE}_scheduled_level"),
+        ("select", f"{PROBE}_program"),
+        *(
+            ("number", f"{PROBE}_heating_{level}")
+            for level in (
+                "comfort",
+                "comfort_plus",
+                "economy",
+                "night",
+                "antifreeze",
+                "economy_plus",
+            )
+        ),
+        *(
+            ("number", f"{PROBE}_cooling_{level}")
+            for level in ("comfort", "comfort_plus", "economy", "night")
+        ),
         ("cover", SHUTTER),
         ("cover", BLIND),
         ("scene", f"scene_{SCENE_ID}"),
     }
+    cooling = er.async_get(hass).async_get_entity_id(
+        "number", DOMAIN, f"{PROBE}_cooling_comfort"
+    )
+    assert er.async_get(hass).async_get(cooling).disabled_by is not None
 
     plant = device(hass, config_entry.entry_id, PLANT_ID)
     assert plant.name == "Home"

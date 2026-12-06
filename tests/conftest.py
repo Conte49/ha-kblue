@@ -34,6 +34,9 @@ URL_PLANTS = f"{API_BASE_URL}plants"
 URL_TREE = f"{API_BASE_URL}v2/plants/{PLANT_ID}/tree"
 URL_MEASUREMENTS = f"{API_BASE_URL}v2/devices/{PLANT_ID}/resourceidslasts/parameters"
 URL_THERMOSTAT_SETTINGS = f"{API_BASE_URL}thermostats/{PLANT_ID}/{PROBE}/sendCommand/02"
+URL_THERMOSTAT_SCHEDULE = f"{API_BASE_URL}thermostats/{PLANT_ID}/{PROBE}/sendCommand/03"
+URL_THERMOSTAT_HEATING = f"{API_BASE_URL}thermostats/{PLANT_ID}/{PROBE}/sendCommand/10"
+URL_THERMOSTAT_COOLING = f"{API_BASE_URL}thermostats/{PLANT_ID}/{PROBE}/sendCommand/11"
 URL_SCENE = f"{API_BASE_URL}v2/scenes/execute/{SCENE_ID}"
 
 
@@ -138,6 +141,27 @@ DEFAULT_VALUES: dict[str, dict[str, str]] = {
         "fancoil": "0",
         "prog0": "0;Winter;0;0",
         "prog1": "1;Summer;1;0",
+        "prog2": "2;Program 1;0;0",
+        **{
+            f"progDay{day}": f"0;{day};2;5:59;1;20:59" + ";2;23:59" * 6
+            for day in range(7)
+        },
+        "heatingtempcomfort": "19.5",
+        "heatingtempcomfortplus": "21",
+        "heatingtempeconomy": "17.5",
+        "heatingtempnight": "18.5",
+        "tempantifreeze": "7",
+        "tempeconomyplus": "16",
+        "heatinggeoinhome": "0",
+        "heatinggeoouthome": "0",
+        "heatingtype": "0",
+        "coolingtempcomfort": "24",
+        "coolingtempcomfortplus": "23",
+        "coolingtempeconomy": "27",
+        "coolingtempnight": "25",
+        "coolinggeoinhome": "0",
+        "coolinggeoouthome": "0",
+        "coolingtype": "0",
     },
     SHUTTER: {"value": "40", "targetValue": "40", "statoTapparella": "0"},
     BLIND: {"value": "0", "targetValue": "0", "statoTapparella": "0"},

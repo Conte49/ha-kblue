@@ -16,6 +16,10 @@ same cloud service the official **Kblue MyHub** app uses.
 | Shutter / blind | `cover` | Position 0–100 (100 = open), open, close, stop, opening and closing state |
 | Thermostat (probe) | `climate` | Setpoint, on / off, presets: automatic, manual, temporary manual, antifreeze |
 | Thermostat (probe) | `sensor` | Measured temperature, with long-term statistics |
+| Thermostat (probe) | `select` | Active program (for example Winter, Summer, Program 1) |
+| Thermostat (probe) | `number` | Temperature of each level: Comfort, Comfort+, Night, Economy, Economy+, Antifreeze |
+| Thermostat (probe) | `sensor` | Level the weekly program asks for now, until when, and the whole week |
+| Thermostat (probe) | action `kblue.set_schedule` | Change the time slots of one or more days of the active program |
 | Scene of the plant | `scene` | Run the scenes created in the app |
 
 Each Kosmos becomes a device, placed in the room it has in the app. Each plant
@@ -47,6 +51,38 @@ Assistant configuration and restart.
 the email and password of the Kblue MyHub app. If the password changes, Home
 Assistant asks for the new one.
 
+## Weekly program
+
+Each day has up to 8 slots. A slot keeps its level until its end time, that
+minute included; the first slot starts at 00:00, the last one ends at 23:59 and
+each lasts at least 15 minutes, as in the app. Heating levels: `comfort`,
+`comfort_plus`, `night`, `economy`, `economy_plus`, `antifreeze`. Cooling
+levels: `comfort`, `comfort_plus`, `night`, `economy`.
+
+```yaml
+action: kblue.set_schedule
+target:
+  entity_id: climate.living_room_thermostat
+data:
+  days: [monday, tuesday, wednesday, thursday, friday]
+  slots:
+    - level: night
+      until: "05:59"
+    - level: comfort
+      until: "08:29"
+    - level: economy
+      until: "16:59"
+    - level: comfort
+      until: "21:59"
+    - level: night
+      until: "23:59"
+```
+
+The action changes the active program; the days not listed stay as they are.
+The scheduled level sensor uses the time zone of Home Assistant, which should be
+the one of the thermostats. Temperatures of the cooling levels start disabled:
+enable them in the entity settings if you use cooling.
+
 ## How it works
 
 - Cloud polling: one request per plant every 30 seconds reads every device.
@@ -60,8 +96,11 @@ Assistant asks for the new one.
 ## Limitations
 
 - Works only while the Kblue cloud is reachable: there is no local control.
-- Supported today: shutters, blinds, Kosmos thermostats and plant scenes. Relay
-  (diverter), automation and hub-managed devices are not supported yet.
+- Supported today: shutters, blinds, Kosmos thermostats with their programs,
+  and plant scenes. Relay (diverter), automation and hub-managed devices are
+  not supported yet.
+- Pairing new devices, Wi-Fi setup, LED colours, rooms, scenes and program
+  names are managed in the official app.
 - Devices added in the app appear after reloading the integration.
 - Setpoint range: 5–35 °C (41–95 °F).
 
@@ -120,6 +159,18 @@ aggiungi `https://github.com/Conte49/ha-kblue` come **Integrazione**, cerca
 In alternativa copia `custom_components/kblue` nella cartella
 `custom_components` della configurazione e riavvia.
 
+### Programmi
+
+Per ogni termostato ci sono anche: il programma attivo (`select`), la
+temperatura di ogni livello (`number`: Comfort, Comfort+, Notte, Economy,
+Economy+, Antigelo), il livello richiesto ora dal programma (`sensor`, con la
+settimana completa negli attributi) e l'azione `kblue.set_schedule` per
+cambiare le fasce orarie dei giorni del programma attivo. Ogni giorno ha fino a
+8 fasce; ogni fascia vale fino all'orario indicato, minuto compreso, l'ultima
+finisce alle 23:59 e ognuna dura almeno 15 minuti, come nell'app. Le
+temperature dei livelli di raffrescamento sono disattivate all'inizio:
+attivale nelle impostazioni dell'entità se usi il raffrescamento.
+
 ### Configurazione
 
 **Impostazioni → Dispositivi e servizi → Aggiungi integrazione → Kblue**, poi
@@ -135,6 +186,9 @@ accedi con email e password dell'app Kblue MyHub.
 - Riscaldamento o raffrescamento dipendono dal programma attivo: per cambiarlo
   usa l'app.
 - Senza cloud Kblue non funziona: non c'è controllo locale.
-- Supportati oggi: tapparelle, tende, termostati Kosmos e scenari. Relè,
-  automazioni e dispositivi gestiti dall'hub non sono ancora supportati.
+- Supportati oggi: tapparelle, tende, termostati Kosmos con i loro programmi e
+  scenari. Relè, automazioni e dispositivi gestiti dall'hub non sono ancora
+  supportati.
+- Abbinamento di nuovi dispositivi, Wi-Fi, colori dei LED, stanze, scenari e
+  nomi dei programmi si gestiscono nell'app ufficiale.
 - I dispositivi aggiunti nell'app compaiono dopo aver ricaricato l'integrazione.

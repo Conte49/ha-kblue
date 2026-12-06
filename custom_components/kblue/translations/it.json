@@ -50,6 +50,67 @@
           }
         }
       }
+    },
+    "select": {
+      "program": {
+        "name": "Programma"
+      }
+    },
+    "number": {
+      "heating_comfort": {
+        "name": "Temperatura Comfort riscaldamento"
+      },
+      "heating_comfort_plus": {
+        "name": "Temperatura Comfort+ riscaldamento"
+      },
+      "heating_economy": {
+        "name": "Temperatura Economy riscaldamento"
+      },
+      "heating_night": {
+        "name": "Temperatura Notte riscaldamento"
+      },
+      "heating_antifreeze": {
+        "name": "Temperatura Antigelo riscaldamento"
+      },
+      "heating_economy_plus": {
+        "name": "Temperatura Economy+ riscaldamento"
+      },
+      "cooling_comfort": {
+        "name": "Temperatura Comfort raffrescamento"
+      },
+      "cooling_comfort_plus": {
+        "name": "Temperatura Comfort+ raffrescamento"
+      },
+      "cooling_economy": {
+        "name": "Temperatura Economy raffrescamento"
+      },
+      "cooling_night": {
+        "name": "Temperatura Notte raffrescamento"
+      }
+    },
+    "sensor": {
+      "scheduled_level": {
+        "name": "Livello programmato",
+        "state": {
+          "comfort": "Comfort",
+          "comfort_plus": "Comfort+",
+          "night": "Notte",
+          "economy": "Economy",
+          "economy_plus": "Economy+",
+          "antifreeze": "Antigelo"
+        },
+        "state_attributes": {
+          "program": {
+            "name": "Programma"
+          },
+          "until": {
+            "name": "Fino alle"
+          },
+          "schedule": {
+            "name": "Settimana"
+          }
+        }
+      }
     }
   },
   "exceptions": {
@@ -73,6 +134,67 @@
     },
     "hvac_mode_not_in_program": {
       "message": "Il programma attivo non consente la modalità {hvac_mode}. Cambia programma nell'app Kblue MyHub."
+    },
+    "invalid_schedule": {
+      "message": "Programmazione non valida: {reason}."
+    },
+    "level_not_in_program": {
+      "message": "Il livello {level} non esiste nel programma {program}."
+    },
+    "schedule_unknown": {
+      "message": "La programmazione del termostato non è ancora nota. Riprova tra un minuto."
+    },
+    "invalid_program": {
+      "message": "Il programma {program} non esiste."
+    }
+  },
+  "services": {
+    "set_schedule": {
+      "name": "Imposta la programmazione",
+      "description": "Sostituisce le fasce orarie dei giorni scelti nel programma attivo del termostato. Gli altri giorni restano invariati.",
+      "fields": {
+        "days": {
+          "name": "Giorni",
+          "description": "Giorni a cui applicare le fasce."
+        },
+        "slots": {
+          "name": "Fasce",
+          "description": "Da 1 a 8 fasce in ordine. Ogni fascia vale fino all'orario indicato, minuto compreso; la prima inizia alle 00:00 e l'ultima deve finire alle 23:59. Durata minima 15 minuti."
+        }
+      }
+    }
+  },
+  "selector": {
+    "day": {
+      "options": {
+        "sunday": "Domenica",
+        "monday": "Lunedì",
+        "tuesday": "Martedì",
+        "wednesday": "Mercoledì",
+        "thursday": "Giovedì",
+        "friday": "Venerdì",
+        "saturday": "Sabato"
+      }
+    },
+    "level": {
+      "options": {
+        "comfort": "Comfort",
+        "comfort_plus": "Comfort+",
+        "night": "Notte",
+        "economy": "Economy",
+        "economy_plus": "Economy+",
+        "antifreeze": "Antigelo"
+      }
+    },
+    "slot": {
+      "fields": {
+        "level": {
+          "name": "Livello"
+        },
+        "until": {
+          "name": "Fino alle"
+        }
+      }
     }
   }
 }

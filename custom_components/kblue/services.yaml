@@ -1,0 +1,47 @@
+set_schedule:
+  target:
+    entity:
+      integration: kblue
+      domain: climate
+  fields:
+    days:
+      required: true
+      example: '["monday", "tuesday", "wednesday", "thursday", "friday"]'
+      selector:
+        select:
+          multiple: true
+          translation_key: day
+          options:
+            - sunday
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+    slots:
+      required: true
+      example: '[{"level": "night", "until": "05:59"}, {"level": "comfort", "until": "21:59"}, {"level": "night", "until": "23:59"}]'
+      selector:
+        object:
+          multiple: true
+          label_field: level
+          description_field: until
+          translation_key: slot
+          fields:
+            level:
+              required: true
+              selector:
+                select:
+                  translation_key: level
+                  options:
+                    - comfort
+                    - comfort_plus
+                    - night
+                    - economy
+                    - economy_plus
+                    - antifreeze
+            until:
+              required: true
+              selector:
+                time:

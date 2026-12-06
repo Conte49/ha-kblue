@@ -50,6 +50,67 @@
           }
         }
       }
+    },
+    "select": {
+      "program": {
+        "name": "Program"
+      }
+    },
+    "number": {
+      "heating_comfort": {
+        "name": "Heating Comfort temperature"
+      },
+      "heating_comfort_plus": {
+        "name": "Heating Comfort+ temperature"
+      },
+      "heating_economy": {
+        "name": "Heating Economy temperature"
+      },
+      "heating_night": {
+        "name": "Heating Night temperature"
+      },
+      "heating_antifreeze": {
+        "name": "Heating Antifreeze temperature"
+      },
+      "heating_economy_plus": {
+        "name": "Heating Economy+ temperature"
+      },
+      "cooling_comfort": {
+        "name": "Cooling Comfort temperature"
+      },
+      "cooling_comfort_plus": {
+        "name": "Cooling Comfort+ temperature"
+      },
+      "cooling_economy": {
+        "name": "Cooling Economy temperature"
+      },
+      "cooling_night": {
+        "name": "Cooling Night temperature"
+      }
+    },
+    "sensor": {
+      "scheduled_level": {
+        "name": "Scheduled level",
+        "state": {
+          "comfort": "Comfort",
+          "comfort_plus": "Comfort+",
+          "night": "Night",
+          "economy": "Economy",
+          "economy_plus": "Economy+",
+          "antifreeze": "Antifreeze"
+        },
+        "state_attributes": {
+          "program": {
+            "name": "Program"
+          },
+          "until": {
+            "name": "Until"
+          },
+          "schedule": {
+            "name": "Week"
+          }
+        }
+      }
     }
   },
   "exceptions": {
@@ -73,6 +134,67 @@
     },
     "hvac_mode_not_in_program": {
       "message": "The active program does not allow mode {hvac_mode}. Change program in the Kblue MyHub app."
+    },
+    "invalid_schedule": {
+      "message": "Invalid schedule: {reason}."
+    },
+    "level_not_in_program": {
+      "message": "Level {level} does not exist in program {program}."
+    },
+    "schedule_unknown": {
+      "message": "The schedule of the thermostat is not known yet. Try again in a minute."
+    },
+    "invalid_program": {
+      "message": "Program {program} does not exist."
+    }
+  },
+  "services": {
+    "set_schedule": {
+      "name": "Set schedule",
+      "description": "Replaces the time slots of the chosen days in the active program of the thermostat. The other days stay as they are.",
+      "fields": {
+        "days": {
+          "name": "Days",
+          "description": "Days that get these slots."
+        },
+        "slots": {
+          "name": "Slots",
+          "description": "From 1 to 8 slots, in order. Each slot lasts until its time, that minute included; the first starts at 00:00 and the last must end at 23:59. Each lasts at least 15 minutes."
+        }
+      }
+    }
+  },
+  "selector": {
+    "day": {
+      "options": {
+        "sunday": "Sunday",
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday"
+      }
+    },
+    "level": {
+      "options": {
+        "comfort": "Comfort",
+        "comfort_plus": "Comfort+",
+        "night": "Night",
+        "economy": "Economy",
+        "economy_plus": "Economy+",
+        "antifreeze": "Antifreeze"
+      }
+    },
+    "slot": {
+      "fields": {
+        "level": {
+          "name": "Level"
+        },
+        "until": {
+          "name": "Until"
+        }
+      }
     }
   }
 }
