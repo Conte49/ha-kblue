@@ -34,9 +34,13 @@ Each Kosmos becomes a device, placed in the room it has in the app. Each plant
 
 ## Installation
 
-### With HACS (Marketplace)
+### With the Marketplace (HACS)
 
-1. Open **HACS**, menu (three dots) → **Custom repositories**.
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Conte49&repository=ha-kblue&category=integration)
+
+Or by hand:
+
+1. Open the **Marketplace** (HACS before Home Assistant 2026.11), menu (three dots) → **Custom repositories**.
 2. Add `https://github.com/Conte49/ha-kblue` with type **Integration**.
 3. Search for **Kblue**, download it and restart Home Assistant.
 
@@ -152,7 +156,7 @@ impianto dell'account diventa un dispositivo che raggruppa i suoi scenari.
 
 ### Installazione
 
-Con HACS: **HACS** → menu (tre puntini) → **Archivi digitali personalizzati**,
+Con il pulsante qui sopra, oppure dal **Marketplace** (HACS prima di Home Assistant 2026.11) → menu (tre puntini) → **Archivi digitali personalizzati**,
 aggiungi `https://github.com/Conte49/ha-kblue` come **Integrazione**, cerca
 **Kblue**, scaricala e riavvia Home Assistant.
 
