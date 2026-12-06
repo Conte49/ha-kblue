@@ -4,8 +4,8 @@ Unofficial Home Assistant integration for **Kblue Kosmos** devices, through the
 same cloud service the official **Kblue MyHub** app uses.
 
 > This project is not affiliated with, endorsed by or supported by Kblue or
-> Würth. "Kblue", "Kosmos" and "MyHub" are trademarks of their owners and are
-> used here only to say which devices the integration works with.
+> Würth. "Kblue", "Kosmos", "MyHub" and the Kblue logo are trademarks of their
+> owners and are used here only to say which devices the integration works with.
 
 [Italiano più sotto](#italiano)
 
@@ -132,8 +132,9 @@ Integrazione non ufficiale di Home Assistant per i dispositivi **Kblue Kosmos**,
 attraverso lo stesso servizio cloud usato dall'app ufficiale **Kblue MyHub**.
 
 > Questo progetto non è affiliato, approvato o supportato da Kblue o Würth.
-> "Kblue", "Kosmos" e "MyHub" sono marchi dei rispettivi proprietari e sono
-> citati solo per indicare con quali dispositivi funziona l'integrazione.
+> "Kblue", "Kosmos", "MyHub" e il logo Kblue sono marchi dei rispettivi
+> proprietari e sono usati solo per indicare con quali dispositivi funziona
+> l'integrazione.
 
 ### Cosa offre
 
